@@ -1,0 +1,536 @@
+basePath: /api/v1
+definitions:
+  base.Base:
+    properties:
+      _id: {}
+      createdAt:
+        example: "2024-01-01T00:00:00+08:00"
+        type: string
+      updatedAt:
+        example: "2024-01-01T00:00:00+08:00"
+        type: string
+    type: object
+  base.BaseListView:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/base.Base'
+        type: array
+      message:
+        type: string
+      meta:
+        $ref: '#/definitions/common.SortPagination'
+    type: object
+  base.BaseView:
+    properties:
+      data:
+        $ref: '#/definitions/base.Base'
+      message:
+        type: string
+    type: object
+  base.FilterBaseRequest:
+    properties:
+      _id:
+        type: string
+    type: object
+  base.SingleBaseRequest:
+    type: object
+  common.ErrorResponse:
+    properties:
+      errors:
+        items:
+          type: string
+        type: array
+      message:
+        type: string
+    type: object
+  common.MultipleCreateIdResponse:
+    properties:
+      data:
+        $ref: '#/definitions/common.MultipleIdArray'
+      message:
+        example: success
+        type: string
+    type: object
+  common.MultipleIdArray:
+    properties:
+      _id:
+        items:
+          type: string
+        type: array
+    type: object
+  common.MultipleIdRequest:
+    properties:
+      _id:
+        items:
+          type: string
+        type: array
+      meta:
+        $ref: '#/definitions/common.SortPagination'
+      projection:
+        additionalProperties:
+          type: integer
+        type: object
+    type: object
+  common.RawDataRequest:
+    properties:
+      data:
+        additionalProperties:
+          type: string
+        type: object
+      meta:
+        $ref: '#/definitions/common.SortPagination'
+      projection:
+        additionalProperties:
+          type: integer
+        type: object
+    type: object
+  common.SortPagination:
+    properties:
+      count:
+        type: integer
+      limit:
+        type: integer
+      page:
+        type: integer
+      sortBy:
+        type: string
+      sortOrder:
+        type: string
+      total:
+        type: integer
+      totalPages:
+        type: integer
+    type: object
+  common.SuccessResponse:
+    properties:
+      message:
+        example: success
+        type: string
+    type: object
+  common.UpdateManyRequest:
+    properties:
+      data:
+        additionalProperties:
+          type: string
+        type: object
+      filter:
+        additionalProperties:
+          type: string
+        type: object
+    type: object
+  common.UpdateManyResponse:
+    properties:
+      data:
+        $ref: '#/definitions/common.UpdateResults'
+      message:
+        example: success
+        type: string
+    type: object
+  common.UpdateResults:
+    properties:
+      modifiedCount:
+        type: integer
+    type: object
+info:
+  contact:
+    email: jvillahermosa@yondu.com
+    name: API Support
+    url: https://www.yondu.com/
+  description: Orders Microservice for Vessell.
+  termsOfService: http://swagger.io/terms/
+  title: Vessell Order API
+  version: "1.0"
+paths:
+  /base:
+    get:
+      consumes:
+      - application/json
+      description: get list of items
+      parameters:
+      - description: Page for pagination
+        in: query
+        name: page
+        type: integer
+      - description: Page Size
+        in: query
+        name: limit
+        type: integer
+      - in: query
+        name: _id
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseListView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Get List of Items
+      tags:
+      - base
+    post:
+      consumes:
+      - application/json
+      description: create a single item and get saved details
+      parameters:
+      - description: Create Item
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/base.SingleBaseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Create Single Items
+      tags:
+      - base
+  /base/{ID}:
+    delete:
+      consumes:
+      - application/json
+      description: delete a single item based on id
+      parameters:
+      - description: Item ID
+        in: path
+        name: ID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/common.SuccessResponse'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Delete Single Item by ID
+      tags:
+      - base
+    get:
+      consumes:
+      - application/json
+      description: get single item type denoted by id
+      parameters:
+      - description: Item ID
+        in: path
+        name: ID
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "404":
+          description: not found error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Get Item by ID
+      tags:
+      - base
+    put:
+      consumes:
+      - application/json
+      description: update a single item based on id, accepts partial parameter update
+      parameters:
+      - description: Item ID
+        in: path
+        name: ID
+        required: true
+        type: string
+      - description: Item variables to be update. Undefined variables means that they
+          will not be updated.
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/base.SingleBaseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Update Single Item by ID
+      tags:
+      - base
+  /base/bulk:
+    delete:
+      consumes:
+      - application/json
+      description: delete multiple items using multiple ids
+      parameters:
+      - description: Multiple Id Request. ID field is array of Ids to be deleted.
+          Meta is pagination. Meta and Projection is optional.
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/common.MultipleIdRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/common.SuccessResponse'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Delete Multiple Items
+      tags:
+      - base
+    post:
+      consumes:
+      - application/json
+      description: create multiple items and get saved details
+      parameters:
+      - description: Definition Array
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          items:
+            $ref: '#/definitions/base.SingleBaseRequest'
+          type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/common.MultipleCreateIdResponse'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Create Multiple Items
+      tags:
+      - base
+    put:
+      consumes:
+      - application/json
+      description: update multiple items and get saved details
+      parameters:
+      - description: Data defines what variables are to be updated. Filter defines
+          which documents will be updated
+        in: body
+        name: product.
+        required: true
+        schema:
+          $ref: '#/definitions/common.UpdateManyRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/common.UpdateManyResponse'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Update Multiple Item
+      tags:
+      - base
+  /base/filter:
+    get:
+      consumes:
+      - application/json
+      description: get list of item based on filter
+      parameters:
+      - description: Filter item
+        in: body
+        name: SampleFilter
+        schema:
+          $ref: '#/definitions/base.FilterBaseRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "404":
+          description: not found error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Get Item based on JSON Filter
+      tags:
+      - base
+  /base/find-by-ids:
+    post:
+      consumes:
+      - application/json
+      description: get list of product types based on raw mongodb filter
+      parameters:
+      - description: Multiple Id Request. ID field is array of Ids to be searched.
+          Meta is pagination. Meta and Projection is optional.
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/common.MultipleIdRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseListView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Get Items based on ID List
+      tags:
+      - base
+  /base/raw:
+    post:
+      consumes:
+      - application/json
+      description: get list of items based on raw mongodb filter
+      parameters:
+      - description: Raw Query Request. Data is Raw Mongo Query. Meta is pagination.
+          Projection is data returned. Meta and Projection is optional.
+        in: body
+        name: SampleRequest
+        required: true
+        schema:
+          $ref: '#/definitions/common.RawDataRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: success
+          schema:
+            $ref: '#/definitions/base.BaseListView'
+        "400":
+          description: error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "403":
+          description: forbidden error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "404":
+          description: not found error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+        "422":
+          description: unprocessable entity error
+          schema:
+            $ref: '#/definitions/common.ErrorResponse'
+      summary: Get Item based on Raw Mongodb
+      tags:
+      - base
+swagger: "2.0"

@@ -1,0 +1,29 @@
+version: '2'
+services:
+    log-service:
+        build:
+            context: ./
+            dockerfile: Dockerfile
+        ports:
+            - 8287:8287
+        environment:
+            DB_LOCAL: "${DB_LOCAL}"
+            DB_SSH_HOST: "${DB_SSH_HOST}"
+            DB_SSH_USER: "${DB_SSH_USER}"
+            DB_URI: "${DB_URI}"
+            DB_NAME: "${DB_NAME}"
+            PEM_FILENAME: "${PEM_FILENAME}"
+            IV: "${IV}"
+            KEY: "${KEY}"
+            APP_VERSION: "${APP_VERSION}"
+            APP_URL: "${APP_URL}"
+            JWE_PAYLOAD: "${JWE_PAYLOAD}"
+            S3_REGION: "${S3_REGION}"
+            ZATCA_URL: "${ZATCA_URL}"
+            ENV: "${ENV}"
+            AUTH_URL: "${AUTH_URL}"
+            NOTIFICATION_URL: "${NOTIFICATION_URL}"
+            PRODUCT_URL: "${PRODUCT_URL}"
+            MEDIA_URL: "${MEDIA_URL}"
+            ORDER_URL: "${ORDER_URL}"
+            CMS_URL: "${CMS_URL}"
